@@ -22,6 +22,5 @@ try {
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
-  window.__SALUDMAX_MOUNTED__ = true;
   createRoot(rootEl).render(<App />);
 }

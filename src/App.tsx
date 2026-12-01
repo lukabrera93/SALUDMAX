@@ -54,6 +54,10 @@ const NAV_ITEMS: Array<{key: TabKey; label: string; icon: React.ComponentType<{c
 ];
 
 function AppShell() {
+  useEffect(() => {
+    window.__SALUDMAX_MOUNTED__ = true;
+  }, []);
+
   const {mode: themeMode, setMode: setThemeMode, isDark, toggleDark} = useTheme();
   const isOnline = useOnlineStatus();
   const {prefs: notificationPrefs, updatePrefs: updateNotificationPrefs} =

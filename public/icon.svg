@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0D7C87" />
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="url(#bgGrad)" />
+  <path
+    d="M178 130C140 130 118 164 122 208C126 254 148 308 164 366C171 391 196 392 208 369L236 312C244 296 268 296 276 312L304 369C316 392 341 391 348 366C364 308 386 254 390 208C394 164 372 130 334 130C305 130 282 145 256 145C230 145 207 130 178 130Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M210 186C228 194 284 194 302 186"
+    stroke="#0D7C87"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.35"
+  />
+  <defs>
+    <linearGradient id="bgGrad" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#149CA8" />
+      <stop offset="1" stop-color="#095F69" />
+    </linearGradient>
+  </defs>
+</svg>

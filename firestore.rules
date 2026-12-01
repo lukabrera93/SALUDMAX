@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function userRootExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        || existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaultConfig(data, userId) {
+      return data.keys().hasAll(['ownerId', 'algorithm', 'kdf', 'kdfIterations', 'salt', 'verifierIv', 'verifierCiphertext', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'algorithm', 'kdf', 'kdfIterations', 'salt', 'verifierIv', 'verifierCiphertext', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.algorithm == 'AES-GCM-256'
+        && data.kdf == 'PBKDF2-SHA256'
+        && data.kdfIterations is int && data.kdfIterations >= 100000 && data.kdfIterations <= 1000000
+        && data.salt is string && data.salt.size() >= 16 && data.salt.size() <= 128
+        && data.verifierIv is string && data.verifierIv.size() >= 12 && data.verifierIv.size() <= 64
+        && data.verifierCiphertext is string && data.verifierCiphertext.size() >= 16 && data.verifierCiphertext.size() <= 512
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEncryptedRecord(data, userId) {
+      return data.keys().hasAll(['ownerId', 'kind', 'iv', 'ciphertext', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'kind', 'iv', 'ciphertext', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.kind in ['patient', 'appointment', 'budget', 'supply', 'usage', 'expense', 'settings']
+        && data.iv is string && data.iv.size() >= 12 && data.iv.size() <= 64
+        && data.ciphertext is string && data.ciphertext.size() >= 8 && data.ciphertext.size() <= 750000
+        && data.deleted is bool
+        && data.clientUpdatedAt is int && data.clientUpdatedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudBackup(data, userId) {
+      return data.keys().hasAll(['ownerId', 'label', 'trigger', 'recordCount', 'compression', 'iv', 'ciphertext', 'checksum', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'label', 'trigger', 'recordCount', 'compression', 'iv', 'ciphertext', 'checksum', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.trigger in ['auto', 'manual']
+        && data.recordCount is int && data.recordCount >= 0 && data.recordCount <= 100000
+        && data.compression in ['gzip', 'none']
+        && data.iv is string && data.iv.size() >= 12 && data.iv.size() <= 64
+        && data.ciphertext is string && data.ciphertext.size() >= 8 && data.ciphertext.size() <= 850000
+        && data.checksum is string && data.checksum.size() >= 8 && data.checksum.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLinkedDevice(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'deviceName', 'platform', 'notificationsEnabled',
+          'reminderMinutes', 'lowStockAlerts', 'backupAlerts',
+          'quietHoursStart', 'quietHoursEnd', 'lastSeenAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'deviceName', 'platform', 'notificationsEnabled',
+          'reminderMinutes', 'lowStockAlerts', 'backupAlerts',
+          'quietHoursStart', 'quietHoursEnd', 'lastSeenAt', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 100
+        && data.platform in ['desktop', 'ios', 'android', 'web']
+        && data.notificationsEnabled is bool
+        && data.reminderMinutes is int && data.reminderMinutes >= 0 && data.reminderMinutes <= 1440
+        && data.lowStockAlerts is bool
+        && data.backupAlerts is bool
+        && data.quietHoursStart is string && data.quietHoursStart.size() == 5 && data.quietHoursStart.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.quietHoursEnd is string && data.quietHoursEnd.size() == 5 && data.quietHoursEnd.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.lastSeenAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. User Profile (Owner-only PII isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+      allow delete: if false;
+
+      // 2. E2EE Vault Metadata
+      match /vault/{vaultId} {
+        allow get: if isValidId(userId) && isValidId(vaultId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(vaultId)
+          && isVerifiedOwner(userId)
+          && isValidVaultConfig(incoming(), userId)
+          && userRootExists(userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(vaultId)
+          && isVerifiedOwner(userId)
+          && isValidVaultConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'algorithm', 'kdf', 'kdfIterations', 'salt', 'verifierIv', 'verifierCiphertext', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // 3. End-to-End Encrypted Clinic Records
+      match /records/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(recordId)
+          && isVerifiedOwner(userId)
+          && isValidEncryptedRecord(incoming(), userId)
+          && userRootExists(userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(recordId)
+          && isVerifiedOwner(userId)
+          && isValidEncryptedRecord(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().kind == existing().kind
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'iv', 'ciphertext', 'deleted', 'clientUpdatedAt', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isVerifiedOwner(userId);
+      }
+
+      // 4. Automated & Manual Encrypted Cloud Backups (Immutable snapshots)
+      match /backups/{backupId} {
+        allow get: if isValidId(userId) && isValidId(backupId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(backupId)
+          && isVerifiedOwner(userId)
+          && isValidCloudBackup(incoming(), userId)
+          && userRootExists(userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(backupId) && isVerifiedOwner(userId);
+      }
+
+      // 5. Linked Devices & Custom Push Notification Preferences
+      match /devices/{deviceId} {
+        allow get: if isValidId(userId) && isValidId(deviceId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(deviceId)
+          && isVerifiedOwner(userId)
+          && isValidLinkedDevice(incoming(), userId)
+          && userRootExists(userId)
+          && incoming().lastSeenAt == request.time
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(deviceId)
+          && isVerifiedOwner(userId)
+          && isValidLinkedDevice(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().lastSeenAt == request.time
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'deviceName', 'platform', 'notificationsEnabled', 'reminderMinutes',
+            'lowStockAlerts', 'backupAlerts', 'quietHoursStart', 'quietHoursEnd',
+            'lastSeenAt', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(deviceId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

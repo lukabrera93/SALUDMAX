@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consultorio Dental</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7f9;--card:#fff;--tx:#17232d;--mu:#667583;--bd:#e2e8ee;--ac:#0e8f9b;--ac2:#e1f4f6;--bad:#d64545;--ok:#2a9d68;--warn:#d98e04;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161c;--card:#18222b;--tx:#e8eef3;--mu:#90a1ae;--bd:#2a3743;--ac:#38c4d1;--ac2:#14363b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161c;--card:#18222b;--tx:#e8eef3;--mu:#90a1ae;--bd:#2a3743;--ac:#38c4d1;--ac2:#14363b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.app{display:grid;grid-template-columns:212px 1fr;min-height:100vh}
+#nav{background:var(--card);border-right:1px solid var(--bd);padding:18px 10px;display:flex;flex-direction:column;gap:3px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;z-index:5}
+.logo{font-weight:700;font-size:16px;padding:4px 10px 16px;display:flex;gap:8px;align-items:center}
+#nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mu);font-weight:500}
+#nav button:hover{background:var(--bg)}#nav button.on{background:var(--ac2);color:var(--ac)}
+.bd{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+main{padding:26px;max-width:1040px;width:100%}
+h2{margin:0 0 18px;font-size:22px}h3{margin:0 0 12px;font-size:16px}h4{margin:10px 0 2px;font-size:13px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}.st span{color:var(--mu);font-size:12px;display:block}.st b{font-size:22px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);font-weight:500}
+input,select,textarea{width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}
+textarea{min-height:70px;resize:vertical}
+.btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--card);font-weight:500;font-size:14px;display:inline-block}
+.btn:hover{border-color:var(--ac)}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.del{color:var(--bad)}.btn.sm{padding:4px 9px;font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--bd);cursor:default}
+.row:last-child{border:0}.row>div:nth-child(2){flex:1;min-width:0}
+[data-a="open"].row{cursor:pointer}[data-a="open"].row:hover{background:var(--bg);border-radius:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font-weight:700;font-size:13px}
+small,.mu{color:var(--mu);font-size:12px}small{display:block}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);font-size:14px}th{font-size:12px;color:var(--mu);font-weight:500}
+.tw{overflow-x:auto}.r{text-align:right}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.alert{background:#fdf0d5;color:#7a5200;border-radius:12px;padding:12px 16px;margin-bottom:16px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .alert{background:#3a2e10;color:#f3d48a}}
+.teeth{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:6px 0}
+.th{all:unset;cursor:pointer;text-align:center;font-size:10px;color:var(--mu);padding:2px 0;position:relative}
+.th i{display:block;aspect-ratio:3/4;border-radius:38% 38% 46% 46%;border:2px solid var(--bd);background:var(--c);margin:0 auto 2px;max-width:30px}
+.th.sel i{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac2)}.th u{position:absolute;top:0;right:15%;width:6px;height:6px;border-radius:50%;background:var(--ac)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mu);margin-top:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--c);border:1px solid var(--bd)}
+.sheets{display:flex;gap:16px;flex-wrap:wrap}
+.sheet{container-type:inline-size;page:rx;flex:1 1 300px;max-width:380px;aspect-ratio:148/210;background:#fff center/100% 100% no-repeat;color:#111;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.sheet .txt{padding:0 9cqw}.sheet pre{font:4.2cqw/1.4 Georgia,serif;white-space:pre-wrap;margin:0 0 2cqw}.sheet h4{font-size:3.6cqw;color:#0b6b74;margin:2cqw 0 .5cqw}.sheet .m{font-size:3.2cqw;color:#555;margin:0}
+@page rx{size:A5;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;display:none;z-index:20}
+@media(max-width:760px){.app{display:block}#nav{height:auto;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--bd)}.logo{display:none}#nav button{flex:none;padding:8px 11px}main{padding:16px}.teeth{gap:2px}}
+@media print{:root:root:root{--tx:#000;--card:#fff;--bg:#fff;--mu:#555;--bd:#ccc}#nav,.noprint,#toast,body::before{display:none!important}.app{display:block}main{padding:0;max-width:none}.card{border:0;padding:0}.sheets{display:block}.sheet{break-after:page;width:148mm;height:210mm;max-width:none;border:0}}
+</style></head>
+<body>
+<div class="app"><nav id="nav"></nav><main id="main"></main></div>
+<div id="toast"></div>
+<script>
+const K="dental_v1";let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{pts:[],ap:[],bu:{},sup:[],ex:[],cfg:{name:"",doc:"",rx:"",top:28}};S.us=S.us||[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("No se pudo guardar: almacenamiento lleno")}};
+const $=s=>document.querySelector(s),v=id=>$("#"+id).value,uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date()),fd=s=>s?s.split("-").reverse().join("/"):"";
+const gs=n=>"Gs. "+Math.round(n||0).toLocaleString("es-PY"),sum=a=>a.reduce((t,x)=>t+(+x.m||+x.amt||0),0);
+const age=n=>n?Math.floor((Date.now()-new Date(n))/31557600000):"";
+const wk=()=>{const d=new Date(),s=new Date(d);s.setDate(d.getDate()-(d.getDay()+6)%7);const e=new Date(s);e.setDate(s.getDate()+6);return[iso(s),iso(e)]};
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2600)};
+const arm=el=>{if(el.dataset.arm)return true;el.dataset.arm=1;const t=el.textContent;el.textContent="¿Seguro?";setTimeout(()=>{el.dataset.arm="";el.textContent=t},2500);return false};
+const F=(id,l,val="",t="text",x="")=>`<label>${l}<input id="${id}" type="${t}" value="${esc(val)}" ${x}></label>`;
+const T=(id,l,val="")=>`<label>${l}<textarea id="${id}">${esc(val)}</textarea></label>`;
+const pays=()=>Object.entries(S.bu).flatMap(([pid,b])=>b.pays.map(p=>({...p,pid})));
+const pn=id=>(S.pts.find(p=>p.id==id)||{}).nom||"—";
+const pOpts=cur=>`<option value="">Seleccionar paciente…</option>`+S.pts.map(p=>`<option value="${p.id}" ${p.id==cur?"selected":""}>${esc(p.nom)}</option>`).join("");
+const low=()=>S.sup.filter(s=>+s.q<=+s.min);
+const V={tab:"home",pid:null,tooth:null,bpid:"",apPid:"",r:{pid:"",dx:"",meds:"",tr:""},f:today().slice(0,8)+"01",t:today()};
+const P=()=>S.pts.find(p=>p.id==V.pid);
+const B=pid=>S.bu[pid]||(S.bu[pid]={items:[],pays:[]});
+const TABS=[["home","Inicio","🏠"],["pts","Pacientes","👤"],["ag","Agenda","📅"],["bu","Presupuestos","🧾"],["rx","Recetas","℞"],["sup","Insumos","📦"],["us","Uso de insumos","🧪"],["bal","Balance","💰"],["cfg","Ajustes","⚙️"]];
+const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const ST={sano:["Sano","var(--bg)"],caries:["Caries","#e5484d"],obt:["Obturación","#3b82f6"],endo:["Endodoncia","#8b5cf6"],corona:["Corona","#e8a317"],ext:["Extracción indicada","#f97316"],aus:["Ausente","#9aa5b1"],impl:["Implante","#2a9d68"]};
+const tooth=(p,n)=>{const t=(p.teeth||{})[n]||{},st=t.st||"sano";return `<button data-a="tooth" data-n="${n}" class="th ${V.tooth==n?"sel":""}" style="--c:${ST[st][1]}" title="${ST[st][0]}"><i></i>${n}${t.o?"<u></u>":""}</button>`};
+
+function render(){
+  $("#nav").innerHTML=`<div class="logo">🦷 <span>${esc(S.cfg.name||"Consultorio")}</span></div>`+TABS.map(([k,l,i])=>`<button data-a="tab" data-k="${k}" class="${V.tab==k?"on":""}"><span>${i}</span>${l}${k=="sup"&&low().length?`<b class="bd">${low().length}</b>`:""}</button>`).join("");
+  $("#main").innerHTML=VIEWS[V.tab]();
+}
+const lowBanner=()=>low().length?`<div class="alert noprint">⚠️ Stock bajo: ${low().map(s=>esc(s.n)+" ("+s.q+")").join(", ")}. <a href="#" data-a="tab" data-k="sup">Ver insumos</a></div>`:"";
+
+const VIEWS={
+home(){const[a,b]=wk(),ap=S.ap.filter(x=>x.date>=a&&x.date<=b&&x.done),inc=pays().filter(x=>x.date>=a&&x.date<=b),ex=S.ex.filter(x=>x.d>=a&&x.d<=b),i=sum(inc),e=sum(ex);
+  const next=S.ap.filter(x=>!x.done&&x.date>=today()).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,5);
+  return `<h2>Resumen de la semana</h2>${lowBanner()}<div class="grid" style="margin-bottom:16px">
+  <div class="st"><span>Atenciones</span><b>${ap.length}</b></div><div class="st"><span>Pacientes distintos</span><b>${new Set(ap.map(x=>x.pid)).size}</b></div>
+  <div class="st"><span>Ingresó</span><b class="pos">${gs(i)}</b></div><div class="st"><span>Salió</span><b class="neg">${gs(e)}</b></div><div class="st"><span>Neto</span><b>${gs(i-e)}</b></div></div>
+  <div class="card"><h3>Próximas citas</h3>${next.map(x=>`<div class="row"><div class="av">${fd(x.date).slice(0,2)}</div><div><b>${esc(pn(x.pid))}</b><small>${fd(x.date)} · ${x.time||"--:--"} · ${esc(x.mot)}</small></div></div>`).join("")||`<small>Sin citas pendientes.</small>`}</div>
+  <div class="card"><h3>Historial de la semana (${fd(a)} – ${fd(b)})</h3>
+  ${ap.map(x=>`<div class="row"><div>✅</div><div><b>${esc(pn(x.pid))}</b><small>${fd(x.date)} · ${esc(x.mot)}</small></div></div>`).join("")||`<small>Aún no hay atenciones marcadas esta semana.</small>`}
+  ${inc.map(x=>`<div class="row"><div>💵</div><div><b>${esc(pn(x.pid))}</b><small>${fd(x.date)} · pago ${esc(x.note||"")}</small></div><b class="pos">${gs(x.amt)}</b></div>`).join("")}</div>`},
+pts(){const p=P();if(!p){return `<h2>Pacientes</h2><div class="card"><div class="bar" style="margin:0 0 10px"><input id="q" placeholder="Buscar por nombre o CI…" style="flex:1;margin:0"><button class="btn pri" data-a="pnewf">+ Nuevo paciente</button></div><div id="pform"></div>
+  ${S.pts.map(p=>`<div class="row" data-a="open" data-id="${p.id}" data-s="${esc((p.nom+" "+p.ci).toLowerCase())}"><div class="av">${esc(p.nom.slice(0,1).toUpperCase())}</div><div><b>${esc(p.nom)}</b><small>${esc(p.ci||"s/CI")} · ${esc(p.tel||"s/tel")}</small></div><small>${(p.hist[0]||{}).d?"Último: "+fd(p.hist[0].d):""}</small></div>`).join("")||`<small>Todavía no registraste pacientes.</small>`}</div>`}
+  const t=V.tooth,tv=(p.teeth||{})[t]||{};
+  return `<div class="bar noprint" style="margin:0 0 12px"><button class="btn" data-a="back">← Pacientes</button></div>
+  <h2>${esc(p.nom)} <small style="display:inline">${age(p.nac)?age(p.nac)+" años":""}</small></h2>
+  ${p.al?`<div class="alert">Alergias / alertas: ${esc(p.al)}</div>`:""}
+  <div class="bar" style="margin:0 0 16px"><button class="btn pri" data-a="goag" data-id="${p.id}">📅 Agendar próxima visita</button><button class="btn" data-a="gobu" data-id="${p.id}">🧾 Presupuesto</button><button class="btn" data-a="gorx" data-id="${p.id}">℞ Receta</button><button class="btn" data-a="gous" data-id="${p.id}">🧪 Dar salida de insumos</button></div>
+  <div class="card"><h3>Registro dental</h3><div class="mu">Superior</div><div class="teeth">${UP.map(n=>tooth(p,n)).join("")}</div><div class="teeth">${LO.map(n=>tooth(p,n)).join("")}</div><div class="mu">Inferior</div>
+  <div class="leg">${Object.values(ST).map(s=>`<span><i style="--c:${s[1]}"></i>${s[0]}</span>`).join("")}<span><i style="--c:var(--ac)"></i>con observación</span></div>
+  ${t?`<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:12px"><h3>Diente ${t}</h3><div class="g2"><label>Estado<select id="t_st">${Object.entries(ST).map(([k,s])=>`<option value="${k}" ${k==(tv.st||"sano")?"selected":""}>${s[0]}</option>`).join("")}</select></label>${F("t_d","Fecha",today(),"date")}${F("t_tr","Trabajo realizado (va al historial)")}</div>${T("t_o","Observaciones",tv.o)}<div class="bar"><button class="btn pri" data-a="tsave">Guardar diente</button></div></div>`:`<small style="margin-top:10px">Tocá un diente para marcar su estado y dejar observaciones.</small>`}</div>
+  <div class="card"><h3>Historial de trabajos</h3>${p.hist.map(h=>`<div class="row"><div><b>${fd(h.d)}</b></div><div>${esc(h.tr)}<small>Diente ${h.t}${h.n?" · "+esc(h.n):""}</small></div><button class="btn sm del" data-a="hdel" data-id="${h.id}">Quitar</button></div>`).join("")||`<small>Sin trabajos registrados.</small>`}</div>
+  <details class="card"><summary><b>Datos del paciente</b></summary><div class="g2" style="margin-top:12px">${pfields(p)}</div><div class="bar"><button class="btn pri" data-a="psave">Guardar datos</button><button class="btn del" data-a="pdel">Eliminar paciente</button></div></details>`},
+ag(){const l=[...S.ap].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  return `<h2>Agenda</h2><div class="card"><h3>Agendar visita</h3><div class="g2"><label>Paciente<select id="a_p">${pOpts(V.apPid)}</select></label>${F("a_d","Fecha",today(),"date")}${F("a_t","Hora","09:00","time")}${F("a_m","Motivo","Control")}</div><div class="bar"><button class="btn pri" data-a="aadd">Agendar</button></div></div>
+  <div class="card">${l.map(x=>`<div class="row"><div class="av">${fd(x.date).slice(0,2)}</div><div><b>${esc(pn(x.pid))}</b><small>${fd(x.date)} · ${x.time||""} · ${esc(x.mot)} ${x.done?"· ✅ atendido":""}</small></div>${x.done?"":`<button class="btn sm" data-a="adone" data-id="${x.id}">Atendido</button>`}<button class="btn sm del" data-a="adel" data-id="${x.id}">Quitar</button></div>`).join("")||`<small>No hay citas.</small>`}</div>`},
+bu(){const pid=V.bpid,b=pid?B(pid):null;let h=`<h2>Presupuestos</h2><div class="card"><label>Paciente<select id="b_p" data-c="bsel">${pOpts(pid)}</select></label></div>`;if(!b)return h;
+  const tot=sum(b.items.map(i=>({m:i.pr}))),dn=sum(b.items.filter(i=>i.done).map(i=>({m:i.pr}))),ab=sum(b.pays);
+  return h+`<div class="grid" style="margin-bottom:16px"><div class="st"><span>Total presupuestado</span><b>${gs(tot)}</b></div><div class="st"><span>Trabajo realizado</span><b>${gs(dn)}</b></div><div class="st"><span>Abonado</span><b class="pos">${gs(ab)}</b></div><div class="st"><span>Falta abonar</span><b class="neg">${gs(tot-ab)}</b></div></div>
+  <div class="card"><h3>Trabajos</h3><div class="tw"><table><tr><th></th><th>Descripción</th><th>Diente</th><th class="r">Precio</th><th></th></tr>${b.items.map(i=>`<tr><td><input type="checkbox" style="width:auto;margin:0" data-a="bdone" data-id="${i.id}" ${i.done?"checked":""}></td><td>${esc(i.d)}</td><td>${esc(i.t)}</td><td class="r">${gs(i.pr)}</td><td><button class="btn sm del" data-a="bdel" data-id="${i.id}">Quitar</button></td></tr>`).join("")}</table></div>
+  <div class="g2" style="margin-top:12px">${F("b_d","Descripción")}${F("b_t","Diente(s)")}${F("b_pr","Precio (Gs.)","","number")}</div><div class="bar"><button class="btn pri" data-a="badd">Agregar trabajo</button></div></div>
+  <div class="card"><h3>Pagos</h3>${b.pays.map(x=>`<div class="row"><div>${fd(x.date)}</div><div>${esc(x.note||"Abono")}</div><b class="pos">${gs(x.amt)}</b><button class="btn sm del" data-a="pydel" data-id="${x.id}">Quitar</button></div>`).join("")}
+  <div class="g2" style="margin-top:12px">${F("y_a","Monto abonado (Gs.)","","number")}${F("y_d","Fecha",today(),"date")}${F("y_n","Nota")}</div><div class="bar"><button class="btn pri" data-a="pyadd">Registrar pago</button></div></div>`},
+rx(){const r=V.r,p=S.pts.find(x=>x.id==r.pid),hd=`${p?p.nom:"Paciente"} · ${fd(today())}`,bg=S.cfg.rx?`background-image:url(${S.cfg.rx})`:"",top=`padding-top:${S.cfg.top||28}%`;
+  const sh=(a)=>`<div class="sheet" style="${bg}"><div class="txt" style="${top}"><p class="m">${esc(hd)}</p>${a.map(([t,b])=>`<h4>${t}</h4><pre>${esc(b)}</pre>`).join("")}</div></div>`;
+  return `<h2>Receta doble</h2><div class="card noprint"><div class="g2"><label>Paciente<select id="r_p">${pOpts(r.pid)}</select></label></div>${T("r_dx","Diagnóstico",r.dx)}${T("r_meds","Medicamentos",r.meds)}${T("r_tr","Tratamiento",r.tr)}
+  <div class="bar"><button class="btn pri" data-a="rprev">Actualizar vista previa</button><button class="btn" data-a="print">🖨️ Imprimir</button></div>${S.cfg.rx?"":`<small style="margin-top:8px">Cargá el diseño de tu receta en Ajustes.</small>`}</div>
+  <div class="sheets">${sh([["Diagnóstico",r.dx],["Medicamentos",r.meds]])}${sh([["Tratamiento",r.tr]])}</div>`},
+sup(){const l=low();return `<h2>Insumos</h2>${lowBanner()}<div class="card noprint"><h3>Nuevo insumo</h3><div class="g2">${F("s_n","Nombre")}${F("s_q","Cantidad actual","","number")}${F("s_m","Mínimo para alerta","","number")}${F("s_c","Costo unitario (Gs.)","","number")}</div><div class="bar"><button class="btn pri" data-a="sadd">Agregar</button></div></div>
+  <div class="card"><div class="tw"><table><tr><th>Insumo</th><th>Stock</th><th>Mín.</th><th>Costo</th><th>Reponer</th><th></th></tr>${S.sup.map(s=>`<tr><td><b>${esc(s.n)}</b>${+s.q<=+s.min?` <span class="neg">· bajo</span>`:""}</td><td><button class="btn sm" data-a="sstep" data-id="${s.id}" data-d="-1">−</button> <b>${s.q}</b> <button class="btn sm" data-a="sstep" data-id="${s.id}" data-d="1">+</button></td><td><input type="number" style="width:70px;margin:0" value="${s.min}" data-c="smin" data-id="${s.id}"></td><td>${gs(s.c)}</td><td><input type="number" id="rp_${s.id}" placeholder="cant." style="width:76px;margin:0"> <button class="btn sm" data-a="srep" data-id="${s.id}">Sumar</button></td><td><button class="btn sm del" data-a="sdel" data-id="${s.id}">Quitar</button></td></tr>`).join("")}</table></div></div>
+  ${l.length?`<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Pedido de insumos:\n"+l.map(s=>"- "+s.n+": quedan "+s.q+" (mín. "+s.min+")").join("\n"))}">Enviar pedido por WhatsApp</a>`:""}`},
+us(){const l=[...S.us].sort((x,y)=>y.d.localeCompare(x.d));
+  return `<h2>Uso de insumos</h2>${lowBanner()}<div class="card"><h3>Registrar salida</h3><div class="g2"><label>Paciente<select id="u_p">${pOpts(V.usPid)}</select></label>${F("u_d","Fecha",today(),"date")}<label>Insumo<select id="u_s"><option value="">Seleccionar insumo…</option>${S.sup.map(s=>`<option value="${s.id}">${esc(s.n)} (stock ${s.q})</option>`).join("")}</select></label>${F("u_q","Cantidad","1","number")}</div><div class="bar"><button class="btn pri" data-a="uadd">Dar salida</button></div></div>
+  <div class="card"><h3>Historial de salidas</h3><div class="tw"><table><tr><th>Fecha</th><th>Paciente</th><th>Insumo</th><th class="r">Cant.</th><th class="r">Costo</th><th></th></tr>${l.map(x=>`<tr><td>${fd(x.d)}</td><td>${esc(pn(x.pid))}</td><td>${esc(x.n)}</td><td class="r">${x.q}</td><td class="r">${gs(x.q*x.c)}</td><td><button class="btn sm del" data-a="udel" data-id="${x.id}">Anular</button></td></tr>`).join("")||`<tr><td><small>Sin salidas registradas</small></td></tr>`}</table></div>${l.length?`<small style="margin-top:10px">Costo total de insumos usados: ${gs(l.reduce((t,x)=>t+x.q*x.c,0))}</small>`:""}</div>`},
+bal(){const a=V.f,b=V.t,inc=pays().filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>x.date.localeCompare(y.date)),ex=S.ex.filter(x=>x.d>=a&&x.d<=b).sort((x,y)=>x.d.localeCompare(y.d)),i=sum(inc),e=sum(ex);
+  return `<h2>Balance</h2><div class="card noprint"><div class="g2">${F("x_f","Desde",a,"date",'data-c="brange"')}${F("x_t","Hasta",b,"date",'data-c="brange"')}</div><div class="bar"><button class="btn pri" data-a="print">🖨️ Imprimir balance</button></div></div>
+  <div class="card"><h3>${esc(S.cfg.name||"Consultorio")} — Balance del ${fd(a)} al ${fd(b)}</h3><div class="grid" style="margin-bottom:14px"><div class="st"><span>Ingresos</span><b class="pos">${gs(i)}</b></div><div class="st"><span>Egresos</span><b class="neg">${gs(e)}</b></div><div class="st"><span>Resultado</span><b>${gs(i-e)}</b></div></div>
+  <h4>Ingresos</h4><table>${inc.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(pn(x.pid))}</td><td>${esc(x.note||"")}</td><td class="r">${gs(x.amt)}</td></tr>`).join("")||`<tr><td><small>Sin ingresos</small></td></tr>`}</table>
+  <h4>Egresos</h4><table>${ex.map(x=>`<tr><td>${fd(x.d)}</td><td>${esc(x.c)}</td><td>${esc(x.n)}</td><td class="r">${gs(x.m)}</td><td class="noprint"><button class="btn sm del" data-a="xdel" data-id="${x.id}">Quitar</button></td></tr>`).join("")||`<tr><td><small>Sin egresos</small></td></tr>`}</table></div>
+  <div class="card noprint"><h3>Registrar egreso</h3><div class="g2">${F("e_d","Fecha",today(),"date")}${F("e_c","Categoría","Alquiler")}${F("e_n","Detalle")}${F("e_m","Monto (Gs.)","","number")}</div><div class="bar"><button class="btn pri" data-a="xadd">Agregar egreso</button></div></div>`},
+cfg(){return `<h2>Ajustes</h2><div class="card"><h3>Consultorio</h3><div class="g2">${F("c_n","Nombre del consultorio",S.cfg.name)}${F("c_d","Profesional",S.cfg.doc)}</div><div class="bar"><button class="btn pri" data-a="csave">Guardar</button></div></div>
+  <div class="card"><h3>Diseño de receta</h3><small style="margin-bottom:10px">Subí una foto de tu receta (una hoja). Se usa de fondo en las dos hojas: diagnóstico + medicamentos, y tratamiento.</small><input type="file" accept="image/*" data-c="img"><div class="g2" style="margin-top:10px">${F("c_top","Dónde empieza el texto (% desde arriba)",S.cfg.top||28,"number")}</div>
+  <div class="bar"><button class="btn" data-a="csave">Guardar margen</button>${S.cfg.rx?`<button class="btn del" data-a="imgdel">Quitar diseño</button>`:""}</div>${S.cfg.rx?`<img src="${S.cfg.rx}" alt="Diseño de receta" style="max-width:180px;margin-top:12px;border:1px solid var(--bd);border-radius:8px">`:""}</div>`}
+};
+const pfields=p=>F("f_nom","Nombre completo",p.nom)+F("f_ci","CI",p.ci)+F("f_nac","Fecha de nacimiento",p.nac,"date")+F("f_tel","Teléfono",p.tel)+F("f_dir","Dirección",p.dir)+F("f_al","Alergias / enfermedades",p.al)+F("f_nt","Notas",p.nt);
+const rd=p=>({nom:v("f_nom").trim(),ci:v("f_ci"),nac:v("f_nac"),tel:v("f_tel"),dir:v("f_dir"),al:v("f_al"),nt:v("f_nt")});
+const go=(t,x)=>{V.tab=t;Object.assign(V,x);render();scrollTo(0,0)};
+const A={
+tab:el=>{V.tab=el.dataset.k;V.pid=null;render()},
+pnewf:()=>{$("#pform").innerHTML=`<div class="g2" style="margin:12px 0">${pfields({})}</div><div class="bar" style="margin:0 0 12px"><button class="btn pri" data-a="pnew">Guardar paciente</button></div>`},
+pnew:()=>{const d=rd();if(!d.nom)return toast("Falta el nombre");const p={id:uid(),...d,teeth:{},hist:[]};S.pts.push(p);V.pid=p.id;V.tooth=null;save();render()},
+open:el=>{V.pid=el.dataset.id;V.tooth=null;render()},back:()=>{V.pid=null;render()},
+psave:()=>{const d=rd();if(!d.nom)return toast("Falta el nombre");Object.assign(P(),d);save();render();toast("Datos guardados")},
+pdel:el=>{if(!arm(el))return;S.pts=S.pts.filter(p=>p.id!=V.pid);delete S.bu[V.pid];S.ap=S.ap.filter(a=>a.pid!=V.pid);V.pid=null;save();render()},
+tooth:el=>{V.tooth=el.dataset.n;render()},
+tsave:()=>{const p=P(),n=V.tooth;p.teeth=p.teeth||{};p.teeth[n]={st:v("t_st"),o:v("t_o")};const tr=v("t_tr").trim();if(tr)p.hist.unshift({id:uid(),d:v("t_d")||today(),t:n,tr,n:v("t_o")});p.hist.sort((a,b)=>b.d.localeCompare(a.d));save();render();toast("Guardado")},
+hdel:el=>{const p=P();p.hist=p.hist.filter(h=>h.id!=el.dataset.id);save();render()},
+goag:el=>go("ag",{apPid:el.dataset.id}),gobu:el=>go("bu",{bpid:el.dataset.id}),gorx:el=>go("rx",{r:{...V.r,pid:el.dataset.id}}),
+aadd:()=>{if(!v("a_p")||!v("a_d"))return toast("Elegí paciente y fecha");S.ap.push({id:uid(),pid:v("a_p"),date:v("a_d"),time:v("a_t"),mot:v("a_m"),done:false});V.apPid="";save();render();toast("Visita agendada")},
+adone:el=>{S.ap.find(a=>a.id==el.dataset.id).done=true;save();render()},adel:el=>{S.ap=S.ap.filter(a=>a.id!=el.dataset.id);save();render()},
+bsel:el=>{V.bpid=el.value;render()},
+badd:()=>{const pr=+v("b_pr");if(!v("b_d").trim()||!pr)return toast("Completá descripción y precio");B(V.bpid).items.push({id:uid(),d:v("b_d"),t:v("b_t"),pr,done:false});save();render()},
+bdone:el=>{const i=B(V.bpid).items.find(x=>x.id==el.dataset.id);i.done=!i.done;save();render()},
+bdel:el=>{const b=B(V.bpid);b.items=b.items.filter(x=>x.id!=el.dataset.id);save();render()},
+pyadd:()=>{const amt=+v("y_a");if(!amt)return toast("Ingresá el monto");B(V.bpid).pays.push({id:uid(),amt,date:v("y_d")||today(),note:v("y_n")});save();render()},
+pydel:el=>{const b=B(V.bpid);b.pays=b.pays.filter(x=>x.id!=el.dataset.id);save();render()},
+rprev:()=>{V.r={pid:v("r_p"),dx:v("r_dx"),meds:v("r_meds"),tr:v("r_tr")};render()},
+print:()=>{if(V.tab=="rx")V.r={pid:v("r_p"),dx:v("r_dx"),meds:v("r_meds"),tr:v("r_tr")},render();try{print()}catch(e){toast("Imprimí con Ctrl+P")}},
+sadd:()=>{if(!v("s_n").trim())return toast("Falta el nombre");S.sup.push({id:uid(),n:v("s_n"),q:+v("s_q")||0,min:+v("s_m")||0,c:+v("s_c")||0});save();render()},
+sstep:el=>{const s=S.sup.find(x=>x.id==el.dataset.id);s.q=Math.max(0,+s.q+ +el.dataset.d);save();render()},
+smin:el=>{S.sup.find(x=>x.id==el.dataset.id).min=+el.value||0;save();render()},
+srep:el=>{const s=S.sup.find(x=>x.id==el.dataset.id),q=+v("rp_"+s.id);if(!q)return toast("Ingresá la cantidad");s.q=+s.q+q;if(s.c)S.ex.push({id:uid(),d:today(),c:"Insumos",n:"Reposición: "+s.n+" x"+q,m:q*s.c});save();render();toast("Stock actualizado y egreso registrado")},
+sdel:el=>{if(!arm(el))return;S.sup=S.sup.filter(x=>x.id!=el.dataset.id);save();render()},
+uadd:()=>{const s=S.sup.find(x=>x.id==v("u_s")),q=+v("u_q");if(!v("u_p")||!s||!(q>0))return toast("Elegí paciente, insumo y cantidad");if(q>+s.q)return toast("Stock insuficiente: quedan "+s.q);s.q=+s.q-q;S.us.push({id:uid(),d:v("u_d")||today(),pid:v("u_p"),sid:s.id,n:s.n,q,c:+s.c||0});V.usPid="";save();render();toast(+s.q<=+s.min?"Salida registrada. Stock bajo de "+s.n:"Salida registrada")},
+udel:el=>{const x=S.us.find(u=>u.id==el.dataset.id),s=S.sup.find(i=>i.id==x.sid);if(s)s.q=+s.q+x.q;S.us=S.us.filter(u=>u.id!=x.id);save();render()},
+gous:el=>go("us",{usPid:el.dataset.id}),
+brange:()=>{V.f=v("x_f");V.t=v("x_t");render()},
+xadd:()=>{const m=+v("e_m");if(!m)return toast("Ingresá el monto");S.ex.push({id:uid(),d:v("e_d")||today(),c:v("e_c"),n:v("e_n"),m});save();render()},
+xdel:el=>{S.ex=S.ex.filter(x=>x.id!=el.dataset.id);save();render()},
+csave:()=>{S.cfg.name=v("c_n")??S.cfg.name;S.cfg.doc=v("c_d");S.cfg.top=+v("c_top")||28;save();render();toast("Guardado")},
+imgdel:()=>{S.cfg.rx="";save();render()},
+img:el=>{const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=Math.min(900,im.width),c=document.createElement("canvas");c.width=w;c.height=im.height*w/im.width;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.cfg.rx=c.toDataURL("image/jpeg",.8);save();render();toast("Diseño cargado")};im.src=r.result};r.readAsDataURL(f)}
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;if(el.tagName=="A")e.preventDefault();A[el.dataset.a]&&A[el.dataset.a](el)});
+document.addEventListener("change",e=>{const el=e.target.closest("[data-c]");if(el)A[el.dataset.c](el)});
+document.addEventListener("input",e=>{if(e.target.id=="q"){const q=e.target.value.toLowerCase();document.querySelectorAll("[data-s]").forEach(r=>r.style.display=r.dataset.s.includes(q)?"":"none")}});
+render();
+</script></body></html>

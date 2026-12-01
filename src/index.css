@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* A5 Double Prescription Sheet */
+.rx-sheet {
+  container-type: inline-size;
+  page: rx;
+  aspect-ratio: 148 / 210;
+  background-color: #ffffff;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: #111827;
+}
+
+.rx-sheet .rx-txt {
+  padding-left: 9cqw;
+  padding-right: 9cqw;
+}
+
+.rx-sheet pre {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4.2cqw;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  margin: 0 0 2cqw;
+}
+
+.rx-sheet h4 {
+  font-size: 3.6cqw;
+  color: #0b6b74;
+  margin: 2cqw 0 0.5cqw;
+  font-weight: 700;
+}
+
+.rx-sheet .rx-meta {
+  font-size: 3.2cqw;
+  color: #4b5563;
+  margin: 0;
+}
+
+@page rx {
+  size: A5;
+  margin: 0;
+}
+
+@media print {
+  .noprint {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+
+  .rx-sheets-print {
+    display: block !important;
+  }
+
+  .rx-sheet {
+    break-after: page;
+    width: 148mm !important;
+    height: 210mm !important;
+    max-width: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}

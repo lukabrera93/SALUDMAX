@@ -1,0 +1,6 @@
+{
+  "name": "Consultorio Dental",
+  "description": "Sistema integral de gestión odontológica con odontograma, agenda, presupuestos, recetas, insumos, balance, cifrado E2EE, sincronización en tiempo real con Firestore y modo sin conexión.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

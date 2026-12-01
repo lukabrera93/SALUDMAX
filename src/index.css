@@ -25,6 +25,146 @@
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+
+  html:not(.dark) {
+    color-scheme: light;
+    background-color: #e6eee9;
+  }
+
+  html:not(.dark) body {
+    background-color: #e6eee9;
+    color: #1b2a26;
+  }
+
+  html:not(.dark) input::placeholder,
+  html:not(.dark) textarea::placeholder {
+    color: #70857e;
+  }
+}
+
+/* Soft Clinical Light Palette (eucalyptus mist & sage-ivory — zero harsh white glare) */
+@layer utilities {
+  html:not(.dark) .bg-white {
+    background-color: #f2f6f3;
+  }
+
+  html:not(.dark) .bg-white\/95 {
+    background-color: rgba(242, 246, 243, 0.95);
+  }
+
+  html:not(.dark) .bg-white\/90 {
+    background-color: rgba(242, 246, 243, 0.9);
+  }
+
+  html:not(.dark) .bg-white\/80 {
+    background-color: rgba(242, 246, 243, 0.85);
+  }
+
+  html:not(.dark) .bg-slate-50 {
+    background-color: #e6eee9;
+  }
+
+  html:not(.dark) input.bg-slate-50,
+  html:not(.dark) select.bg-slate-50,
+  html:not(.dark) textarea.bg-slate-50 {
+    background-color: #ebf1ed;
+  }
+
+  html:not(.dark) .bg-slate-50\/70 {
+    background-color: rgba(230, 238, 233, 0.78);
+  }
+
+  html:not(.dark) .bg-slate-100 {
+    background-color: #dce7e1;
+  }
+
+  html:not(.dark) .bg-slate-100\/80 {
+    background-color: rgba(220, 231, 225, 0.85);
+  }
+
+  html:not(.dark) .hover\:bg-slate-50:hover {
+    background-color: #e3ece6;
+  }
+
+  html:not(.dark) .hover\:bg-slate-100:hover {
+    background-color: #d6e3dc;
+  }
+
+  html:not(.dark) .hover\:bg-slate-100\/80:hover {
+    background-color: rgba(214, 227, 220, 0.85);
+  }
+
+  html:not(.dark) .border-slate-100 {
+    border-color: #dae5de;
+  }
+
+  html:not(.dark) .border-slate-200 {
+    border-color: #ccdbd3;
+  }
+
+  html:not(.dark) .border-slate-300 {
+    border-color: #b7cac0;
+  }
+
+  html:not(.dark) .divide-slate-100 > :not(:last-child) {
+    border-color: #dae5de;
+  }
+
+  html:not(.dark) .text-slate-900 {
+    color: #1b2a26;
+  }
+
+  html:not(.dark) .text-slate-800 {
+    color: #243732;
+  }
+
+  html:not(.dark) .text-slate-700 {
+    color: #344a43;
+  }
+
+  html:not(.dark) .text-slate-600 {
+    color: #495f58;
+  }
+
+  html:not(.dark) .text-slate-500 {
+    color: #60756e;
+  }
+
+  html:not(.dark) .bg-teal-50 {
+    background-color: #d9ece6;
+  }
+
+  html:not(.dark) .bg-teal-50\/90 {
+    background-color: rgba(217, 236, 230, 0.9);
+  }
+
+  html:not(.dark) .bg-teal-50\/80 {
+    background-color: rgba(217, 236, 230, 0.85);
+  }
+
+  html:not(.dark) .bg-indigo-50 {
+    background-color: #dfe5f2;
+  }
+
+  html:not(.dark) .bg-indigo-50\/80 {
+    background-color: rgba(223, 229, 242, 0.88);
+  }
+
+  html:not(.dark) .bg-violet-50 {
+    background-color: #e6e2f2;
+  }
+
+  html:not(.dark) .bg-emerald-50 {
+    background-color: #d8ece0;
+  }
+
+  html:not(.dark) .bg-amber-50 {
+    background-color: #efe7d2;
+  }
+
+  html:not(.dark) .bg-red-50 {
+    background-color: #f0dfdf;
+  }
 }
 
 .pb-safe {
@@ -40,11 +180,11 @@
   container-type: inline-size;
   page: rx;
   aspect-ratio: 148 / 210;
-  background-color: #ffffff;
+  background-color: #f4f7f4;
   background-position: center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  color: #111827;
+  color: #1b2a26;
 }
 
 .rx-sheet .rx-txt {
@@ -69,7 +209,7 @@
 
 .rx-sheet .rx-meta {
   font-size: 3.2cqw;
-  color: #4b5563;
+  color: #495f58;
   margin: 0;
 }
 
@@ -98,6 +238,8 @@
     width: 148mm !important;
     height: 210mm !important;
     max-width: none !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
     border: 0 !important;
     box-shadow: none !important;
     border-radius: 0 !important;

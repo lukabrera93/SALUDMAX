@@ -181,9 +181,9 @@ export const Odontogram: React.FC<Props> = ({patient, onSaveTooth, onToast}) => 
             <stop offset="100%" stopColor="#d2a84e" />
           </linearGradient>
           <linearGradient id="sm-enamel-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="60%" stopColor="#f2f4f0" />
-            <stop offset="100%" stopColor="#dde2db" />
+            <stop offset="0%" stopColor="#f3f6f1" />
+            <stop offset="60%" stopColor="#e6ece4" />
+            <stop offset="100%" stopColor="#d3dcd0" />
           </linearGradient>
           <linearGradient id="sm-corona-grad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#fef08a" />
@@ -209,7 +209,7 @@ export const Odontogram: React.FC<Props> = ({patient, onSaveTooth, onToast}) => 
 
       {/* Anatomical Dental Chart Canvas */}
       <div className="overflow-x-auto pb-2">
-        <div className="min-w-[820px] rounded-xl border border-slate-200 dark:border-slate-800 bg-[#fcfcfb] dark:bg-slate-950/70 px-3 py-4">
+        <div className="min-w-[820px] rounded-xl border border-slate-200 dark:border-slate-800 bg-[#e9f0ec] dark:bg-slate-950/70 px-3 py-4">
           {/* UPPER ARCH ANATOMY (18..11 | 21..28) */}
           <div className="grid grid-cols-[1fr_14px_1fr] items-end">
             <div className="grid grid-cols-8 gap-0.5">

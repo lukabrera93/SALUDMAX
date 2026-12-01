@@ -32,6 +32,46 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300">
     <div id="root"></div>
+    <script>
+      (function () {
+        var firstError = '';
+        window.addEventListener('error', function (e) {
+          if (!window.__SALUDMAX_MOUNTED__ && !firstError) {
+            firstError = (e && e.message) || 'Error al cargar los scripts de la aplicación.';
+          }
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          if (!window.__SALUDMAX_MOUNTED__ && !firstError) {
+            firstError =
+              (e && e.reason && (e.reason.message || String(e.reason))) ||
+              'Error de inicialización.';
+          }
+        });
+        window.setTimeout(function () {
+          if (window.__SALUDMAX_MOUNTED__) return;
+          var root = document.getElementById('root');
+          if (!root || root.children.length > 0) return;
+          var isRawSource = !!document.querySelector('script[src*="/src/main.tsx"]');
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;">' +
+            '<div style="max-width:480px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(15,23,42,0.06);">' +
+            '<h1 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#0d7c87;">SaludMax no pudo iniciarse</h1>' +
+            (isRawSource
+              ? '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155;">GitHub Pages está sirviendo el código fuente sin compilar (<code>/src/main.tsx</code>).</p>' +
+                '<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#475569;">Para solucionarlo: en tu repositorio de GitHub entrá a <strong>Settings → Pages → Build and deployment → Source</strong>, seleccioná <strong>GitHub Actions</strong> y ejecutá el flujo de despliegue en la pestaña <strong>Actions</strong>.</p>'
+              : '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155;">Ocurrió un error al cargar la aplicación en este navegador.</p>' +
+                (firstError
+                  ? '<pre style="margin:0 0 16px;padding:10px;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:12px;white-space:pre-wrap;word-break:break-word;"></pre>'
+                  : '')) +
+            '<button type="button" onclick="window.location.reload()" style="width:100%;padding:10px 16px;border:0;border-radius:10px;background:#0d7c87;color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;">Recargar página</button>' +
+            '</div></div>';
+          if (!isRawSource && firstError) {
+            var pre = root.querySelector('pre');
+            if (pre) pre.textContent = firstError;
+          }
+        }, 3000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

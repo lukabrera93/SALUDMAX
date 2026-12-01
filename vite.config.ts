@@ -5,9 +5,19 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
-  const rawBase = process.env.VITE_BASE_PATH || '/';
-  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+export default defineConfig(({command}) => {
+  const envBase = process.env.VITE_BASE_PATH?.trim();
+  const base =
+    command === 'serve'
+      ? '/'
+      : envBase
+        ? envBase.endsWith('/')
+          ? envBase
+          : `${envBase}/`
+        : './';
+
+  const manifestBase = base === './' ? './' : base;
+  const iconPrefix = base === './' ? '' : base;
 
   return {
     base,
@@ -16,15 +26,9 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-        ],
+        includeAssets: [],
         manifest: {
-          id: base,
+          id: manifestBase,
           name: 'SaludMax — Consultorio Dental y Fisioterapia',
           short_name: 'SaludMax',
           description:
@@ -33,24 +37,24 @@ export default defineConfig(() => {
           background_color: '#0b1218',
           display: 'standalone',
           orientation: 'any',
-          start_url: base,
-          scope: base,
+          start_url: manifestBase,
+          scope: manifestBase,
           lang: 'es',
           icons: [
             {
-              src: `${base}pwa-192x192.png`,
+              src: `${iconPrefix}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-512x512.png`,
+              src: `${iconPrefix}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-maskable-512x512.png`,
+              src: `${iconPrefix}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -61,6 +65,7 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/assets/aistudio/**'],
+          navigateFallback: 'index.html',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

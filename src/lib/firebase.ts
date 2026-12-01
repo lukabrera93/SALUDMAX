@@ -3,9 +3,12 @@ import {GoogleAuthProvider, getAuth} from 'firebase/auth';
 import {
   doc,
   getDocFromServer,
+  getFirestore,
   initializeFirestore,
+  memoryLocalCache,
   persistentLocalCache,
   persistentMultipleTabManager,
+  type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -23,16 +26,35 @@ const resolvedConfig = {
 
 const app = initializeApp(resolvedConfig);
 
-export const db = initializeFirestore(
-  app,
-  {
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager(),
-    }),
-    experimentalAutoDetectLongPolling: true,
-  },
-  resolvedConfig.firestoreDatabaseId,
-);
+function createFirestoreInstance(): Firestore {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+        experimentalAutoDetectLongPolling: true,
+      },
+      resolvedConfig.firestoreDatabaseId,
+    );
+  } catch {
+    try {
+      return initializeFirestore(
+        app,
+        {
+          localCache: memoryLocalCache(),
+          experimentalAutoDetectLongPolling: true,
+        },
+        resolvedConfig.firestoreDatabaseId,
+      );
+    } catch {
+      return getFirestore(app, resolvedConfig.firestoreDatabaseId);
+    }
+  }
+}
+
+export const db = createFirestoreInstance();
 
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();

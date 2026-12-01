@@ -3,8 +3,25 @@ import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-registerSW({
-  immediate: true,
-});
+declare global {
+  interface Window {
+    __SALUDMAX_MOUNTED__?: boolean;
+  }
+}
 
-createRoot(document.getElementById('root')!).render(<App />);
+try {
+  registerSW({
+    immediate: true,
+    onRegisterError(err) {
+      console.warn('Service Worker registration skipped:', err);
+    },
+  });
+} catch {
+  // Ignore SW errors in restricted environments
+}
+
+const rootEl = document.getElementById('root');
+if (rootEl) {
+  window.__SALUDMAX_MOUNTED__ = true;
+  createRoot(rootEl).render(<App />);
+}

@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -8,11 +8,20 @@ import {
   Plus,
   Printer,
   Save,
+  Smile,
   Trash2,
 } from 'lucide-react';
-import {formatDate, formatGs, today, uid} from '../lib/utils';
+import {
+  formatDate,
+  formatGs,
+  getClinicalAreaLabel,
+  resolveRecordArea,
+  today,
+  uid,
+} from '../lib/utils';
 import type {
   Appointment,
+  ClinicalArea,
   ClinicConfig,
   FisioSession,
   Patient,
@@ -24,6 +33,7 @@ import type {
 interface AgendaPanelProps {
   patient: Patient;
   appointments: Appointment[];
+  defaultArea?: ClinicalArea;
   onSaveAppointment: (ap: Appointment) => Promise<void>;
   onDeleteAppointment: (id: string) => Promise<void>;
   onToast: (msg: string) => void;
@@ -32,23 +42,64 @@ interface AgendaPanelProps {
 export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
   patient,
   appointments,
+  defaultArea,
   onSaveAppointment,
   onDeleteAppointment,
   onToast,
 }) => {
-  const defaultMotivo =
-    patient.area === 'fisioterapia' ? 'Sesión de fisioterapia' : 'Control';
+  const initialArea: ClinicalArea =
+    defaultArea || (patient.area === 'fisioterapia' ? 'fisioterapia' : 'odontologia');
+  const [activeArea, setActiveArea] = useState<ClinicalArea>(initialArea);
+
+  useEffect(() => {
+    if (defaultArea) {
+      setActiveArea(defaultArea);
+    }
+  }, [defaultArea]);
+
+  const defaultMotivoFor = (area: ClinicalArea) =>
+    area === 'fisioterapia' ? 'Sesión de fisioterapia' : 'Control odontológico';
+
   const [date, setDate] = useState(today());
   const [time, setTime] = useState('09:00');
-  const [mot, setMot] = useState(defaultMotivo);
+  const [mot, setMot] = useState(defaultMotivoFor(initialArea));
   const [filter, setFilter] = useState<'pending' | 'all'>('pending');
+
+  const isFisio = activeArea === 'fisioterapia';
+
+  const pendingCounts = useMemo(() => {
+    let odonto = 0;
+    let fisio = 0;
+    for (const a of appointments) {
+      if (a.pid !== patient.id || a.done) continue;
+      if (resolveRecordArea(a.area, patient.area) === 'fisioterapia') fisio += 1;
+      else odonto += 1;
+    }
+    return {odontologia: odonto, fisioterapia: fisio};
+  }, [appointments, patient.id, patient.area]);
 
   const patientAppointments = useMemo(() => {
     return appointments
-      .filter((a) => a.pid === patient.id)
+      .filter(
+        (a) =>
+          a.pid === patient.id &&
+          resolveRecordArea(a.area, patient.area) === activeArea,
+      )
       .filter((a) => (filter === 'pending' ? !a.done : true))
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  }, [appointments, patient.id, filter]);
+  }, [appointments, patient.id, patient.area, activeArea, filter]);
+
+  const handleSwitchArea = (nextArea: ClinicalArea) => {
+    setActiveArea(nextArea);
+    if (
+      !mot.trim() ||
+      mot === 'Control odontológico' ||
+      mot === 'Control' ||
+      mot === 'Sesión de fisioterapia'
+    ) {
+      setMot(defaultMotivoFor(nextArea));
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,26 +107,80 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
       onToast('Elegí la fecha de la cita');
       return;
     }
+    const fallbackMot = defaultMotivoFor(activeArea);
     await onSaveAppointment({
       id: uid(),
       pid: patient.id,
+      area: activeArea,
       date,
       time,
-      mot: mot.trim() || defaultMotivo,
+      mot: mot.trim() || fallbackMot,
       done: false,
     });
-    setMot(defaultMotivo);
-    onToast(`Visita agendada para ${patient.nom}`);
+    setMot(fallbackMot);
+    onToast(`Visita de ${getClinicalAreaLabel(activeArea)} agendada para ${patient.nom}`);
   };
+
+  const focusCls = isFisio ? 'focus:ring-indigo-500' : 'focus:ring-teal-500';
+  const btnCls = isFisio
+    ? 'bg-indigo-600 hover:bg-indigo-700'
+    : 'bg-teal-600 hover:bg-teal-700';
 
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Agenda separada
+          </span>
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Turnos de {getClinicalAreaLabel(activeArea)} · {patient.nom}
+          </div>
+        </div>
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => handleSwitchArea('odontologia')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              !isFisio
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <Smile className="w-3.5 h-3.5" />
+            <span>Odontología</span>
+            <span className="font-mono tabular-nums opacity-85">
+              ({pendingCounts.odontologia})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchArea('fisioterapia')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              isFisio
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>Fisioterapia</span>
+            <span className="font-mono tabular-nums opacity-85">
+              ({pendingCounts.fisioterapia})
+            </span>
+          </button>
+        </div>
+      </div>
+
       <form
         onSubmit={handleAdd}
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3"
+        className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 ${
+          isFisio
+            ? 'border-indigo-200 dark:border-indigo-900/60'
+            : 'border-teal-200 dark:border-teal-900/60'
+        }`}
       >
         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-          Agendar visita para {patient.nom}
+          Agendar visita de {getClinicalAreaLabel(activeArea)} para {patient.nom}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -84,7 +189,7 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
             />
           </label>
           <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -93,26 +198,26 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
             />
           </label>
           <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-            Motivo
+            {isFisio ? 'Tratamiento / Sesión' : 'Motivo dental'}
             <input
               type="text"
               value={mot}
               onChange={(e) => setMot(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
             />
           </label>
         </div>
         <div className="flex justify-end">
           <button
             type="submit"
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors cursor-pointer"
+            className={`min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-white text-sm font-semibold transition-colors cursor-pointer ${btnCls}`}
           >
             <CalendarPlus className="w-4 h-4" />
-            <span>Agendar visita</span>
+            <span>Agendar en {getClinicalAreaLabel(activeArea)}</span>
           </button>
         </div>
       </form>
@@ -120,7 +225,7 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Citas de {patient.nom}
+            Citas de {getClinicalAreaLabel(activeArea)} · {patient.nom}
           </h3>
           <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
             {(
@@ -147,7 +252,7 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
 
         {patientAppointments.length === 0 ? (
           <p className="text-sm text-slate-500 dark:text-slate-400 py-3">
-            No hay citas registradas para este paciente en este filtro.
+            No hay citas de {getClinicalAreaLabel(activeArea).toLowerCase()} para este paciente en este filtro.
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -157,7 +262,13 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
                 className="py-3 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-mono text-xs font-bold flex flex-col items-center justify-center shrink-0 tabular-nums">
+                  <div
+                    className={`w-11 h-11 rounded-xl font-mono text-xs font-bold flex flex-col items-center justify-center shrink-0 tabular-nums ${
+                      isFisio
+                        ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                        : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300'
+                    }`}
+                  >
                     <span>{formatDate(x.date).slice(0, 5)}</span>
                     <span className="text-[10px] opacity-80">{x.time || '--:--'}</span>
                   </div>
@@ -189,7 +300,11 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
                         await onSaveAppointment({...x, done: true});
                         onToast('Cita marcada como atendida');
                       }}
-                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 cursor-pointer"
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer ${
+                        isFisio
+                          ? 'hover:border-indigo-500 hover:text-indigo-700 dark:hover:text-indigo-300'
+                          : 'hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300'
+                      }`}
                     >
                       Atendido
                     </button>
@@ -215,6 +330,7 @@ export const PatientAgendaPanel: React.FC<AgendaPanelProps> = ({
 };
 
 export interface PatientRxDraft {
+  area?: ClinicalArea;
   dx: string;
   meds: string;
   tr: string;
@@ -223,6 +339,7 @@ export interface PatientRxDraft {
 interface RxPanelProps {
   patient: Patient;
   config: ClinicConfig;
+  defaultArea?: ClinicalArea;
   draft: PatientRxDraft;
   onChangeDraft: (next: PatientRxDraft) => void;
   onSavePatient: (patient: Patient) => Promise<void>;
@@ -232,14 +349,44 @@ interface RxPanelProps {
 export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
   patient,
   config,
+  defaultArea,
   draft,
   onChangeDraft,
   onSavePatient,
   onToast,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const headerLine = `${patient.nom} · ${formatDate(today())}`;
+  const activeArea: ClinicalArea =
+    draft.area ||
+    defaultArea ||
+    (patient.area === 'fisioterapia' ? 'fisioterapia' : 'odontologia');
+  const isFisio = activeArea === 'fisioterapia';
+
   const rxList = patient.rxList || [];
+  const rxCounts = useMemo(() => {
+    let odonto = 0;
+    let fisio = 0;
+    for (const r of rxList) {
+      if (resolveRecordArea(r.area, patient.area) === 'fisioterapia') fisio += 1;
+      else odonto += 1;
+    }
+    return {odontologia: odonto, fisioterapia: fisio};
+  }, [rxList, patient.area]);
+
+  const areaRxList = useMemo(
+    () =>
+      rxList.filter(
+        (r) => resolveRecordArea(r.area, patient.area) === activeArea,
+      ),
+    [rxList, patient.area, activeArea],
+  );
+
+  const headerLine = `${patient.nom} · ${getClinicalAreaLabel(activeArea)} · ${formatDate(today())}`;
+
+  const handleSwitchArea = (nextArea: ClinicalArea) => {
+    setEditingId(null);
+    onChangeDraft({...draft, area: nextArea});
+  };
 
   const handleSaveRx = async (silentIfEmpty = false) => {
     const dx = draft.dx.trim();
@@ -252,21 +399,24 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
 
     if (editingId) {
       const nextList = rxList.map((item) =>
-        item.id === editingId ? {...item, dx, meds, tr} : item,
+        item.id === editingId ? {...item, area: activeArea, dx, meds, tr} : item,
       );
       await onSavePatient({...patient, rxList: nextList});
       setEditingId(null);
-      onToast('Receta actualizada en la ficha');
+      onToast(`Receta de ${getClinicalAreaLabel(activeArea)} actualizada`);
     } else {
       const created: PatientPrescription = {
         id: uid(),
         date: today(),
+        area: activeArea,
         dx,
         meds,
         tr,
       };
       await onSavePatient({...patient, rxList: [created, ...rxList]});
-      onToast('Receta guardada en la ficha del paciente');
+      onToast(
+        `Receta de ${getClinicalAreaLabel(activeArea)} guardada en la ficha`,
+      );
     }
   };
 
@@ -287,7 +437,11 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
     const tr = draft.tr.trim();
     if (dx || meds || tr) {
       const alreadyExists = rxList.some(
-        (r) => r.dx === dx && r.meds === meds && r.tr === tr,
+        (r) =>
+          resolveRecordArea(r.area, patient.area) === activeArea &&
+          r.dx === dx &&
+          r.meds === meds &&
+          r.tr === tr,
       );
       if (!alreadyExists) {
         await handleSaveRx(true);
@@ -317,12 +471,68 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
     </div>
   );
 
+  const focusCls = isFisio ? 'focus:ring-indigo-500' : 'focus:ring-teal-500';
+  const btnCls = isFisio
+    ? 'bg-indigo-600 hover:bg-indigo-700'
+    : 'bg-teal-600 hover:bg-teal-700';
+
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 noprint">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 noprint">
+        <div>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Recetario separado
+          </span>
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Receta de {getClinicalAreaLabel(activeArea)} · {patient.nom}
+          </div>
+        </div>
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => handleSwitchArea('odontologia')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              !isFisio
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <Smile className="w-3.5 h-3.5" />
+            <span>Odontología</span>
+            <span className="font-mono tabular-nums opacity-85">
+              ({rxCounts.odontologia})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchArea('fisioterapia')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              isFisio
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>Fisioterapia</span>
+            <span className="font-mono tabular-nums opacity-85">
+              ({rxCounts.fisioterapia})
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 noprint ${
+          isFisio
+            ? 'border-indigo-200 dark:border-indigo-900/60'
+            : 'border-teal-200 dark:border-teal-900/60'
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {editingId ? 'Editando receta guardada' : `Nueva receta para ${patient.nom}`}
+            {editingId
+              ? `Editando receta de ${getClinicalAreaLabel(activeArea)}`
+              : `Nueva receta de ${getClinicalAreaLabel(activeArea)}`}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             {editingId && (
@@ -330,7 +540,7 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
                 type="button"
                 onClick={() => {
                   setEditingId(null);
-                  onChangeDraft({dx: '', meds: '', tr: ''});
+                  onChangeDraft({area: activeArea, dx: '', meds: '', tr: ''});
                 }}
                 className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"
               >
@@ -340,7 +550,7 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
             <button
               type="button"
               onClick={() => void handleSaveRx(false)}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-semibold hover:bg-teal-700 cursor-pointer"
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-white text-xs sm:text-sm font-semibold cursor-pointer ${btnCls}`}
             >
               <Save className="w-4 h-4" />
               <span>{editingId ? 'Actualizar receta' : 'Guardar receta'}</span>
@@ -350,53 +560,79 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
               onClick={() => void handlePrint()}
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <Printer
+                className={`w-4 h-4 ${
+                  isFisio
+                    ? 'text-indigo-600 dark:text-indigo-400'
+                    : 'text-teal-600 dark:text-teal-400'
+                }`}
+              />
               <span>Imprimir A5</span>
             </button>
           </div>
         </div>
 
         <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-          Diagnóstico
+          {isFisio ? 'Diagnóstico kinésico / Zona afectada' : 'Diagnóstico odontológico'}
           <textarea
             rows={2}
             value={draft.dx}
-            onChange={(e) => onChangeDraft({...draft, dx: e.target.value})}
-            placeholder="Ej. Pulpitis irreversible pieza 36"
-            className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            onChange={(e) =>
+              onChangeDraft({...draft, area: activeArea, dx: e.target.value})
+            }
+            placeholder={
+              isFisio
+                ? 'Ej. Cervicalgia mecánica / Contractura muscular'
+                : 'Ej. Pulpitis irreversible pieza 36'
+            }
+            className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
           />
         </label>
 
         <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-          Medicamentos
+          {isFisio ? 'Medicación / Agentes físicos' : 'Medicamentos'}
           <textarea
             rows={3}
             value={draft.meds}
-            onChange={(e) => onChangeDraft({...draft, meds: e.target.value})}
-            placeholder="Ej. Amoxicilina 500mg c/ 8hs por 7 días"
-            className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            onChange={(e) =>
+              onChangeDraft({...draft, area: activeArea, meds: e.target.value})
+            }
+            placeholder={
+              isFisio
+                ? 'Ej. Crioterapia local 15 min c/ 8hs, relajante muscular según indicación…'
+                : 'Ej. Amoxicilina 500mg c/ 8hs por 7 días'
+            }
+            className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
           />
         </label>
 
         <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-          Tratamiento / Indicaciones
+          {isFisio
+            ? 'Plan de rehabilitación / Ejercicios e indicaciones'
+            : 'Tratamiento / Indicaciones'}
           <textarea
             rows={3}
             value={draft.tr}
-            onChange={(e) => onChangeDraft({...draft, tr: e.target.value})}
-            placeholder="Indicaciones postoperatorias o cuidados…"
-            className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            onChange={(e) =>
+              onChangeDraft({...draft, area: activeArea, tr: e.target.value})
+            }
+            placeholder={
+              isFisio
+                ? 'Ej. Ejercicios de movilidad cervical suave 3x10 rep., evitar cargas…'
+                : 'Indicaciones postoperatorias o cuidados…'
+            }
+            className={`mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${focusCls}`}
           />
         </label>
       </div>
 
-      {rxList.length > 0 && (
+      {areaRxList.length > 0 && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2 noprint">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Recetas registradas ({rxList.length})
+            Recetas de {getClinicalAreaLabel(activeArea)} registradas ({areaRxList.length})
           </h3>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {rxList.map((rx) => (
+            {areaRxList.map((rx) => (
               <div
                 key={rx.id}
                 className="py-2.5 flex items-center justify-between gap-3"
@@ -405,12 +641,17 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
                   type="button"
                   onClick={() => {
                     setEditingId(rx.id);
-                    onChangeDraft({dx: rx.dx, meds: rx.meds, tr: rx.tr});
+                    onChangeDraft({
+                      area: activeArea,
+                      dx: rx.dx,
+                      meds: rx.meds,
+                      tr: rx.tr,
+                    });
                   }}
                   className="text-left min-w-0 flex-1 cursor-pointer"
                 >
                   <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                    {formatDate(rx.date)}
+                    {formatDate(rx.date)} · {getClinicalAreaLabel(activeArea)}
                     {editingId === rx.id ? ' · Editando' : ''}
                   </div>
                   <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
@@ -438,10 +679,12 @@ export const PatientPrescriptionPanel: React.FC<RxPanelProps> = ({
 
       <div className="flex flex-wrap gap-4 rx-sheets-print">
         {renderSheet([
-          ['Diagnóstico', draft.dx],
-          ['Medicamentos', draft.meds],
+          [isFisio ? 'Diagnóstico kinésico' : 'Diagnóstico', draft.dx],
+          [isFisio ? 'Medicación / Agentes' : 'Medicamentos', draft.meds],
         ])}
-        {renderSheet([['Tratamiento', draft.tr]])}
+        {renderSheet([
+          [isFisio ? 'Plan de rehabilitación' : 'Tratamiento', draft.tr],
+        ])}
       </div>
     </div>
   );

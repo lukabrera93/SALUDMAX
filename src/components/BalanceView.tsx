@@ -1,6 +1,14 @@
 import React, {useState} from 'react';
 import {Plus, Printer} from 'lucide-react';
-import {formatDate, formatGs, today, uid} from '../lib/utils';
+import {
+  formatDate,
+  formatGs,
+  getClinicalAreaLabel,
+  getPaymentMethodLabel,
+  resolveRecordArea,
+  today,
+  uid,
+} from '../lib/utils';
 import type {ClinicData, Expense} from '../types/dental';
 
 interface Props {
@@ -37,8 +45,8 @@ export const BalanceView: React.FC<Props> = ({
   const totalIn = income.reduce((t, x) => t + (Number(x.amt) || 0), 0);
   const totalOut = expenses.reduce((t, x) => t + (Number(x.m) || 0), 0);
 
-  const patientName = (id: string) =>
-    data.pts.find((p) => p.id === id)?.nom || '—';
+  const patientById = (id: string) => data.pts.find((p) => p.id === id);
+  const patientName = (id: string) => patientById(id)?.nom || '—';
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,22 +149,38 @@ export const BalanceView: React.FC<Props> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {income.map((x) => (
-                    <tr key={x.id}>
-                      <td className="py-2 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                        {formatDate(x.date)}
-                      </td>
-                      <td className="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">
-                        {patientName(x.pid)}
-                      </td>
-                      <td className="py-2 pr-3 text-slate-600 dark:text-slate-400">
-                        {x.note || ''}
-                      </td>
-                      <td className="py-2 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {formatGs(x.amt)}
-                      </td>
-                    </tr>
-                  ))}
+                  {income.map((x) => {
+                    const area = resolveRecordArea(x.area, patientById(x.pid)?.area);
+                    const methodLabel = getPaymentMethodLabel(x);
+                    const detail = x.itemLabel
+                      ? `${x.itemLabel} · ${methodLabel}`
+                      : methodLabel;
+                    return (
+                      <tr key={x.id}>
+                        <td className="py-2 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                          {formatDate(x.date)}
+                        </td>
+                        <td className="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">
+                          {patientName(x.pid)}{' '}
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              area === 'fisioterapia'
+                                ? 'text-indigo-600 dark:text-indigo-400'
+                                : 'text-teal-600 dark:text-teal-400'
+                            }`}
+                          >
+                            ({getClinicalAreaLabel(area)})
+                          </span>
+                        </td>
+                        <td className="py-2 pr-3 text-slate-600 dark:text-slate-400">
+                          {detail}
+                        </td>
+                        <td className="py-2 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {formatGs(x.amt)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

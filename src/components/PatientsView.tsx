@@ -827,6 +827,7 @@ export const PatientsView: React.FC<Props> = ({
         <PatientAgendaPanel
           patient={p}
           appointments={appointments}
+          defaultArea={consultArea || undefined}
           onSaveAppointment={onSaveAppointment}
           onDeleteAppointment={onDeleteAppointment}
           onToast={onToast}
@@ -836,6 +837,8 @@ export const PatientsView: React.FC<Props> = ({
       {subTab === 'bu' && (
         <PatientBudgetEditor
           budget={patientBudget}
+          patientArea={p.area}
+          defaultArea={consultArea || undefined}
           onSaveBudget={onSaveBudget}
           onToast={onToast}
         />
@@ -845,6 +848,7 @@ export const PatientsView: React.FC<Props> = ({
         <PatientPrescriptionPanel
           patient={p}
           config={clinicConfig}
+          defaultArea={consultArea || undefined}
           draft={currentRxDraft}
           onChangeDraft={(next) =>
             setRxDrafts((prev) => ({...prev, [p.id]: next}))

@@ -1,6 +1,14 @@
 import React from 'react';
 import {AlertTriangle, CalendarClock, CheckCircle2, Plus, Wallet} from 'lucide-react';
-import {currentWeekRange, formatDate, formatGs, getPatientAreaLabel, today} from '../lib/utils';
+import {
+  currentWeekRange,
+  formatDate,
+  formatGs,
+  getClinicalAreaLabel,
+  getPaymentMethodLabel,
+  resolveRecordArea,
+  today,
+} from '../lib/utils';
 import type {Appointment, ClinicData, TabKey} from '../types/dental';
 
 interface Props {
@@ -163,53 +171,59 @@ export const HomeView: React.FC<Props> = ({
             </p>
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {upcoming.map((ap) => (
-                <div
-                  key={ap.id}
-                  className="py-3 flex items-center gap-3 justify-between"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('pts', ap.pid)}
-                    className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              {upcoming.map((ap) => {
+                const area = resolveRecordArea(ap.area, patientById(ap.pid)?.area);
+                const isFisio = area === 'fisioterapia';
+                return (
+                  <div
+                    key={ap.id}
+                    className="py-3 flex items-center gap-3 justify-between"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                      {formatDate(ap.date).slice(0, 5)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                          {patientName(ap.pid)}
-                        </span>
-                        {patientById(ap.pid)?.area && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('pts', ap.pid)}
+                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
+                          isFisio
+                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                            : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300'
+                        }`}
+                      >
+                        {formatDate(ap.date).slice(0, 5)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            {patientName(ap.pid)}
+                          </span>
                           <span
                             className={`text-[11px] font-semibold ${
-                              patientById(ap.pid)?.area === 'fisioterapia'
+                              isFisio
                                 ? 'text-indigo-600 dark:text-indigo-400'
-                                : patientById(ap.pid)?.area === 'ambas'
-                                  ? 'text-violet-600 dark:text-violet-400'
-                                  : 'text-teal-600 dark:text-teal-400'
+                                : 'text-teal-600 dark:text-teal-400'
                             }`}
                           >
-                            {getPatientAreaLabel(patientById(ap.pid)?.area)}
+                            {getClinicalAreaLabel(area)}
                           </span>
-                        )}
+                        </div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {ap.date === dToday ? 'Hoy' : formatDate(ap.date)} ·{' '}
+                          {ap.time || '--:--'} · {ap.mot || 'Control'}
+                        </div>
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                        {ap.date === dToday ? 'Hoy' : formatDate(ap.date)} ·{' '}
-                        {ap.time || '--:--'} · {ap.mot || 'Control'}
-                      </div>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void onMarkAppointmentDone(ap)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 transition-colors shrink-0 cursor-pointer"
-                  >
-                    Atendido
-                  </button>
-                </div>
-              ))}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void onMarkAppointmentDone(ap)}
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 transition-colors shrink-0 cursor-pointer"
+                    >
+                      Atendido
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
@@ -238,22 +252,37 @@ export const HomeView: React.FC<Props> = ({
                   </div>
                 </div>
               ))}
-              {weekIncome.map((pay) => (
-                <div key={`p_${pay.id}`} className="py-2.5 flex items-center gap-3">
-                  <Wallet className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                      {patientName(pay.pid)}
+              {weekIncome.map((pay) => {
+                const area = resolveRecordArea(pay.area, patientById(pay.pid)?.area);
+                const methodLabel = getPaymentMethodLabel(pay);
+                return (
+                  <div key={`p_${pay.id}`} className="py-2.5 flex items-center gap-3">
+                    <Wallet
+                      className={`w-4 h-4 shrink-0 ${
+                        area === 'fisioterapia'
+                          ? 'text-indigo-600 dark:text-indigo-400'
+                          : 'text-teal-600 dark:text-teal-400'
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                        {patientName(pay.pid)}{' '}
+                        <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                          · {getClinicalAreaLabel(area)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {formatDate(pay.date)} ·{' '}
+                        {pay.itemLabel ? `${pay.itemLabel} · ` : ''}
+                        {methodLabel}
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {formatDate(pay.date)} · {pay.note || 'Abono'}
-                    </div>
+                    <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums shrink-0">
+                      {formatGs(pay.amt)}
+                    </span>
                   </div>
-                  <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums shrink-0">
-                    {formatGs(pay.amt)}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

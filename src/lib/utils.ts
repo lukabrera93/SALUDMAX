@@ -1,4 +1,18 @@
-import type {ClinicData, ToothState} from '../types/dental';
+import type {
+  BudgetPayment,
+  ClinicalArea,
+  ClinicData,
+  PatientArea,
+  PaymentMethod,
+  ToothState,
+} from '../types/dental';
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  'Efectivo',
+  'Transferencia',
+  'Cheque',
+  'QR',
+];
 
 export const LOCAL_STORAGE_KEY = 'dental_v1';
 
@@ -123,11 +137,29 @@ export function normalizeClinicData(raw: Partial<ClinicData> | null | undefined)
   };
 }
 
-export function getPatientAreaLabel(area?: 'odontologia' | 'fisioterapia' | 'ambas'): string {
+export function getPatientAreaLabel(area?: PatientArea): string {
   if (area === 'odontologia') return 'Odontología';
   if (area === 'fisioterapia') return 'Fisioterapia';
   if (area === 'ambas') return 'Odontología + Fisioterapia';
   return 'Sin consulta asignada';
+}
+
+export function getClinicalAreaLabel(area: ClinicalArea): string {
+  return area === 'fisioterapia' ? 'Fisioterapia' : 'Odontología';
+}
+
+export function resolveRecordArea(
+  recordArea?: ClinicalArea,
+  patientArea?: PatientArea,
+): ClinicalArea {
+  if (recordArea === 'odontologia' || recordArea === 'fisioterapia') {
+    return recordArea;
+  }
+  return patientArea === 'fisioterapia' ? 'fisioterapia' : 'odontologia';
+}
+
+export function getPaymentMethodLabel(pay: Pick<BudgetPayment, 'method' | 'note'>): string {
+  return pay.method || pay.note || 'Efectivo';
 }
 
 export function uid(): string {

@@ -24,9 +24,14 @@ export interface HistoryEntry {
   n?: string;
 }
 
+export type ClinicalArea = 'odontologia' | 'fisioterapia';
+
+export type PaymentMethod = 'Efectivo' | 'Transferencia' | 'Cheque' | 'QR';
+
 export interface PatientPrescription {
   id: string;
   date: string;
+  area?: ClinicalArea;
   dx: string;
   meds: string;
   tr: string;
@@ -63,6 +68,7 @@ export interface Patient {
 export interface Appointment {
   id: string;
   pid: string;
+  area?: ClinicalArea;
   date: string;
   time: string;
   mot: string;
@@ -71,6 +77,7 @@ export interface Appointment {
 
 export interface BudgetItem {
   id: string;
+  area?: ClinicalArea;
   d: string;
   t: string;
   pr: number;
@@ -79,8 +86,12 @@ export interface BudgetItem {
 
 export interface BudgetPayment {
   id: string;
+  area?: ClinicalArea;
+  itemId?: string;
+  itemLabel?: string;
   amt: number;
   date: string;
+  method?: PaymentMethod;
   note: string;
 }
 
@@ -195,6 +206,7 @@ export interface InAppAlert {
 
 export interface PrescriptionDraft {
   pid: string;
+  area?: ClinicalArea;
   dx: string;
   meds: string;
   tr: string;
